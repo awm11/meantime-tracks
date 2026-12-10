@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>The Next Ten Minutes Ago — Practice Tracks</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#1a1a2e;--card:#16213e;--acc:#e94560;--gold:#f5c518;--txt:#eee;--sub:#aaa;
+--tenor:#4fc3f7;--lead:#aed581;--bari:#ffb74d;--bass:#ef5350}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+background:var(--bg);color:var(--txt);min-height:100dvh;padding:12px;overflow-x:hidden}
+body.noscroll{overflow:hidden}
+h1{font-size:1.35rem;text-align:center;margin:8px 0 2px;line-height:1.25}
+.sub{text-align:center;color:var(--sub);font-size:.82rem;margin-bottom:10px}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px}
+/* ---------- presets ---------- */
+.presets{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.presets .btn{padding:6px 13px;border-radius:20px;border:1px solid #555;background:transparent;
+color:var(--txt);font-size:.82rem;cursor:pointer;transition:.15s}
+.presets .btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* ---------- faders ---------- */
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part{background:var(--card);border-radius:10px;padding:10px 10px 8px;position:relative}
+.part .label{font-weight:700;font-size:.85rem;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.part .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.meter-wrap{height:5px;background:#333;border-radius:3px;margin-bottom:6px;overflow:hidden}
+.meter-bar{height:100%;width:0;border-radius:3px;transition:width .07s linear}
+input[type=range]{-webkit-appearance:none;width:100%;height:22px;background:transparent;margin:3px 0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#333;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+background:var(--acc);margin-top:-6px;cursor:pointer}
+.part .row{display:flex;gap:5px;margin-top:4px}
+.part .row .btn{flex:1;padding:4px 0;border-radius:6px;border:1px solid #555;background:transparent;
+color:var(--txt);font-size:.72rem;cursor:pointer}
+.part .row .btn.on{background:var(--acc);border-color:var(--acc)}
+.part .val{font-size:.7rem;color:var(--sub);text-align:right}
+/* ---------- transport ---------- */
+.transport{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.transport .btn{width:40px;height:40px;border-radius:50%;border:none;background:var(--acc);
+color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.transport .btn:disabled{opacity:.35;cursor:default}
+.transport .btn svg{width:20px;height:20px;fill:currentColor}
+#seek{flex:1;min-width:80px;position:relative}
+.time{font-size:.78rem;color:var(--sub);white-space:nowrap}
+.bar-nav{display:flex;align-items:center;gap:5px;font-size:.82rem;width:100%;margin-top:6px}
+.bar-nav select{background:var(--bg);color:var(--txt);border:1px solid #555;border-radius:6px;padding:3px 6px;font-size:.82rem}
+/* seek bar gradient */
+#seek::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--acc) var(--p,0%),#333 var(--p,0%))}
+/* ---------- loop ---------- */
+.loopbox{border:1px solid #444;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.82rem;position:relative}
+.loopbox.on{border-color:var(--gold)}
+.lhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.lswitch{width:36px;height:20px;border-radius:10px;background:#555;position:relative;cursor:pointer;border:none;flex-shrink:0}
+.lswitch::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#ccc;top:2px;left:2px;transition:.15s}
+.lswitch[aria-checked="true"]{background:var(--gold)}.lswitch[aria-checked="true"]::after{left:18px;background:#fff}
+.lsum{color:var(--sub);font-size:.78rem}
+.lrow{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.lrow .btn{min-width:32px;height:32px;border-radius:8px;border:1px solid #555;background:transparent;
+color:var(--txt);font-size:.82rem;cursor:pointer;padding:0 8px;display:flex;align-items:center;justify-content:center}
+.lrow .btn:active{background:#333}
+.lquick{display:flex;gap:5px;margin-top:4px}
+.lquick .btn{font-size:.75rem;padding:4px 10px;border-radius:14px}
+#lregion{position:absolute;bottom:0;left:0;height:6px;background:rgba(245,197,24,.35);pointer-events:none;border-radius:0 0 3px 3px}
+/* ---------- score button ---------- */
+.scoreBtn{display:block;width:100%;padding:14px;border:none;border-radius:12px;
+background:var(--gold);color:#1a1a2e;font-size:1rem;font-weight:700;cursor:pointer;margin-top:10px;text-align:center}
+/* ---------- score overlay ---------- */
+.score{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column}
+.score .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);flex-shrink:0;flex-wrap:wrap}
+.score .bar .btn{width:36px;height:36px;border-radius:50%;border:none;background:var(--acc);color:#fff;cursor:pointer;
+display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.score .bar .btn svg{width:18px;height:18px;fill:currentColor}
+.score .bar .spacer{flex:1}
+#sbarnum{font-size:.82rem;color:var(--sub)}
+.spages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}
+.sinner img{width:100%;display:block}
+.pw{position:relative}
+.hl{position:absolute;background:rgba(245,197,24,.22);border:2px solid var(--gold);border-radius:4px;pointer-events:none;
+transition:left .12s,top .12s,width .12s,height .12s}
+.lr{position:absolute;background:rgba(245,197,24,.10);border-radius:3px;pointer-events:none}
+.score .foot{text-align:center;padding:8px;font-size:.75rem;flex-shrink:0}
+.score .foot a{color:var(--gold)}
+#status{text-align:center;font-size:.82rem;color:var(--sub);margin:4px 0}
+.footer{text-align:center;font-size:.72rem;color:#666;margin-top:8px;padding-bottom:env(safe-area-inset-bottom,8px)}
+.footer a{color:#888}
+@media(min-width:760px){
+  .parts{grid-template-columns:repeat(4,1fr)}
+  .part input[type=range]{writing-mode:vertical-lr;direction:rtl;height:120px;width:28px;margin:6px auto;display:block}
+  .part .val{text-align:center}
+}
+</style>
+</head>
+<body>
+<h1>The Next Ten Minutes Ago</h1>
+<p class="sub">Oscar Hammerstein II · Jason Robert Brown · Richard Rodgers<br>Arr. Simon Arnott (with help from James Whittick)</p>
+<div id="status">Loading…</div>
+
+<div class="presets" id="presets"></div>
+<div class="parts" id="parts"></div>
+
+<div class="card">
+ <div class="transport">
+  <button class="btn" id="back" disabled aria-label="Previous bar"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+  <button class="btn" id="play" disabled aria-label="Play"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+  <button class="btn" id="fwd" disabled aria-label="Next bar"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4.5 6v12l8.5-6z"/></svg></button>
+  <input type="range" id="seek" min="0" max="1000" value="0" disabled>
+  <span class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></span>
+ </div>
+ <div class="bar-nav">
+  <span id="barnum">Bar 1</span>
+  <span style="flex:1"></span>
+  <label>Go to <select id="jump"></select></label>
+ </div>
+ <!-- loop -->
+ <div class="loopbox" id="loopbox">
+  <div class="lhead">
+   <button class="lswitch" id="loop" role="switch" aria-checked="false" aria-label="Loop on/off"></button>
+   <span>Loop</span><span class="lsum" id="lsum">Bars 1–4 · off</span>
+  </div>
+  <div class="lrow">
+   <span>From</span>
+   <button class="btn stepper" data-k="a" data-d="-1">−</button><span id="la">1</span><button class="btn stepper" data-k="a" data-d="1">+</button>
+   <button class="btn" id="setA" style="font-size:.7rem">Start here</button>
+  </div>
+  <div class="lrow">
+   <span>To</span>
+   <button class="btn stepper" data-k="b" data-d="-1">−</button><span id="lb">4</span><button class="btn stepper" data-k="b" data-d="1">+</button>
+   <button class="btn" id="setB" style="font-size:.7rem">End here</button>
+  </div>
+  <div class="lquick"><button class="btn" data-q="1">1 bar</button><button class="btn" data-q="2">2 bars</button><button class="btn" data-q="4">4 bars</button></div>
+  <div id="lregion" hidden></div>
+ </div>
+</div>
+
+<button class="scoreBtn" id="openScore">View Sheet Music</button>
+
+<div class="score" id="score" hidden>
+ <div class="bar">
+  <button class="btn" id="splay" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+  <span id="sbarnum">Bar 1</span>
+  <button class="btn" id="sloop" aria-label="Loop" aria-pressed="false" style="background:transparent;border:2px solid var(--gold)"><svg viewBox="0 0 24 24" fill="var(--gold)"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button>
+  <span class="spacer"></span>
+  <a href="score/meantime.pdf" target="_blank" style="color:var(--gold);font-size:.82rem">PDF</a>
+  <button class="btn" id="closeScore" aria-label="Close" style="background:#555"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+ </div>
+ <div class="spages" id="spages">
+  <div class="sinner" id="sinner">
+   <div class="pw" data-page="1"><img src="score/page-01.png" alt="Page 1" loading="lazy"></div>
+   <div class="pw" data-page="2"><img src="score/page-02.png" alt="Page 2" loading="lazy"></div>
+   <div class="pw" data-page="3"><img src="score/page-03.png" alt="Page 3" loading="lazy"></div>
+   <div class="pw" data-page="4"><img src="score/page-04.png" alt="Page 4" loading="lazy"></div>
+   <div class="pw" data-page="5"><img src="score/page-05.png" alt="Page 5" loading="lazy"></div>
+   <div class="pw" data-page="6"><img src="score/page-06.png" alt="Page 6" loading="lazy"></div>
+   <div class="pw" data-page="7"><img src="score/page-07.png" alt="Page 7" loading="lazy"></div>
+   <div class="pw" data-page="8"><img src="score/page-08.png" alt="Page 8" loading="lazy"></div>
+   <div class="pw" data-page="9"><img src="score/page-09.png" alt="Page 9" loading="lazy"></div>
+   <div class="pw" data-page="10"><img src="score/page-10.png" alt="Page 10" loading="lazy"></div>
+   <div class="pw" data-page="11"><img src="score/page-11.png" alt="Page 11" loading="lazy"></div>
+  </div>
+ </div>
+ <div class="foot"><a href="score/meantime.pdf" target="_blank">Download PDF</a></div>
+</div>
+
+<p class="footer">On iPhone, turn off silent mode (flip the side switch) for audio.<br>
+<a href="score/meantime.pdf">Download score (PDF)</a></p>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const AUDIO_VERSION = 1;
+  const FIRST_BAR = 1;
+  const PARTS = [
+    {id:'tenor',name:'Tenor',c:'var(--tenor)'},
+    {id:'lead',name:'Lead',c:'var(--lead)'},
+    {id:'baritone',name:'Bari',c:'var(--bari)'},
+    {id:'bass',name:'Bass',c:'var(--bass)'}
+  ];
+  const BARS = [
+    0.6,2.82,5.03,7.25,9.46,11.68,13.9,16.11,18.33,20.54,
+    22.76,24.98,27.19,29.41,31.62,33.84,36.06,38.27,40.49,42.7,
+    44.92,47.14,49.35,51.57,53.78,56.0,58.22,60.43,62.47,64.52,
+    68.26,72.0,75.74,79.48,83.22,86.95,90.69,94.43,98.17,101.91,
+    105.65,109.39,113.13,116.87,120.61,124.35,128.09,131.83,135.57,139.31,
+    143.05,146.79,150.53,154.27,157.78,161.3,164.82,168.34,171.86,175.38,
+    178.9,182.42,185.94,189.46,192.98,196.5,200.02,203.54,207.06,210.58,
+    214.1,217.62,221.14,224.66,228.18,231.69,235.21,238.73,242.25,245.77,
+    249.29,252.81,256.33,259.85,263.37,266.89,270.41,273.93,277.45,280.97,
+    284.49,288.01,291.53,295.46,299.38,303.12,306.86,310.6,314.34,318.08,
+    321.82,325.56,329.3
+  ];
+  const BOXES = [
+    [1,0.13975,0.15135,0.38536,0.27234],[1,0.38536,0.15135,0.54749,0.27234],[1,0.54749,0.15135,0.71022,0.27234],[1,0.71022,0.15135,0.92861,0.27234],
+    [1,0.09679,0.3463,0.415,0.47755],[1,0.415,0.3463,0.63158,0.47755],[1,0.63158,0.3463,0.92861,0.47755],
+    [1,0.09679,0.55109,0.39988,0.67208],[1,0.39988,0.55109,0.66546,0.67208],[1,0.66546,0.55109,0.92861,0.67208],
+    [1,0.09679,0.74733,0.44223,0.86875],[1,0.44223,0.74733,0.67453,0.86875],[1,0.67453,0.74733,0.92861,0.86875],
+    [2,0.09679,0.10988,0.41258,0.23557],[2,0.41258,0.10988,0.70357,0.23557],[2,0.70357,0.10988,0.92861,0.23557],
+    [2,0.09679,0.32792,0.41621,0.45361],[2,0.41621,0.32792,0.67151,0.45361],[2,0.67151,0.32792,0.92861,0.45361],
+    [2,0.09679,0.54553,0.41016,0.67123],[2,0.41016,0.54553,0.66909,0.67123],[2,0.66909,0.54553,0.92861,0.67123],
+    [2,0.09679,0.76357,0.41863,0.88927],[2,0.41863,0.76357,0.6703,0.88927],[2,0.6703,0.76357,0.92861,0.88927],
+    [3,0.09679,0.10988,0.33091,0.2578],[3,0.33091,0.10988,0.55354,0.2578],[3,0.55354,0.10988,0.66727,0.2578],[3,0.66727,0.10988,0.92377,0.2578],
+    [3,0.09679,0.34416,0.55838,0.46858],[3,0.55838,0.34416,0.92861,0.46858],
+    [3,0.09679,0.55451,0.56685,0.67892],[3,0.56685,0.55451,0.92861,0.67892],
+    [3,0.09679,0.76486,0.5124,0.88927],[3,0.5124,0.76486,0.92861,0.88927],
+    [4,0.09679,0.10988,0.56624,0.23557],[4,0.56624,0.10988,0.92861,0.23557],
+    [4,0.09679,0.32792,0.59226,0.45361],[4,0.59226,0.32792,0.92861,0.45361],
+    [4,0.09679,0.54553,0.5729,0.67123],[4,0.5729,0.54553,0.92861,0.67123],
+    [4,0.09679,0.76357,0.54023,0.88927],[4,0.54023,0.76357,0.92861,0.88927],
+    [5,0.09679,0.10988,0.50938,0.23472],[5,0.50938,0.10988,0.92861,0.23472],
+    [5,0.09679,0.3245,0.53842,0.45917],[5,0.53842,0.3245,0.92861,0.45917],
+    [5,0.09679,0.54895,0.36419,0.67422],[5,0.36419,0.54895,0.58137,0.67422],[5,0.58137,0.54895,0.92861,0.67422],
+    [5,0.09679,0.764,0.52692,0.88927],[5,0.52692,0.764,0.92861,0.88927],
+    [6,0.09679,0.10988,0.50877,0.23557],[6,0.50877,0.10988,0.92861,0.23557],
+    [6,0.09679,0.32792,0.54325,0.45361],[6,0.54325,0.32792,0.92861,0.45361],
+    [6,0.09679,0.54553,0.50454,0.67123],[6,0.50454,0.54553,0.92861,0.67123],
+    [6,0.09679,0.76357,0.54144,0.88927],[6,0.54144,0.76357,0.92861,0.88927],
+    [7,0.09679,0.10988,0.40411,0.23472],[7,0.40411,0.10988,0.67816,0.23472],[7,0.67816,0.10988,0.92861,0.23472],
+    [7,0.09679,0.32279,0.55233,0.44763],[7,0.55233,0.32279,0.92861,0.44763],
+    [7,0.09679,0.53613,0.5003,0.66823],[7,0.5003,0.53613,0.92861,0.66823],
+    [7,0.09679,0.75673,0.49788,0.88927],[7,0.49788,0.75673,0.92015,0.88927],
+    [8,0.09679,0.10988,0.42892,0.23557],[8,0.42892,0.10988,0.66425,0.23557],[8,0.66425,0.10988,0.92861,0.23557],
+    [8,0.09679,0.32792,0.52692,0.45361],[8,0.52692,0.32792,0.92861,0.45361],
+    [8,0.09679,0.54553,0.54809,0.67123],[8,0.54809,0.54553,0.92861,0.67123],
+    [8,0.09679,0.76357,0.35511,0.88927],[8,0.35511,0.76357,0.64973,0.88927],[8,0.64973,0.76357,0.92861,0.88927],
+    [9,0.09679,0.10988,0.52269,0.23472],[9,0.52269,0.10988,0.92861,0.23472],
+    [9,0.09679,0.32535,0.54749,0.45532],[9,0.54749,0.32535,0.92861,0.45532],
+    [9,0.09679,0.54596,0.36298,0.66781],[9,0.36298,0.54596,0.6092,0.66781],[9,0.6092,0.54596,0.92861,0.66781],
+    [9,0.09679,0.764,0.59286,0.88927],[9,0.59286,0.764,0.92861,0.88927],
+    [10,0.09679,0.10988,0.52148,0.23557],[10,0.52148,0.10988,0.92861,0.23557],
+    [10,0.09679,0.32792,0.55898,0.45361],[10,0.55898,0.32792,0.92861,0.45361],
+    [10,0.09679,0.54553,0.59347,0.67123],[10,0.59347,0.54553,0.92861,0.67123],
+    [10,0.09679,0.76357,0.37387,0.88927],[10,0.37387,0.76357,0.92861,0.88927],
+    [11,0.09679,0.10988,0.57108,0.2283],[11,0.57108,0.10988,0.92861,0.2283],
+    [11,0.09679,0.29286,0.3043,0.41171],[11,0.3043,0.29286,0.5124,0.41171],[11,0.5124,0.29286,0.72051,0.41171],[11,0.72051,0.29286,0.92861,0.41171]
+  ];
+
+  // ---------- state ----------
+  const STORE_KEY = 'meantime-mix';
+  const store = {
+    get(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; } },
+    set(o){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(o)); }catch(e){} }
+  };
+  let state = store.get();
+  const mix = state.mix || {};
+  const ui = {};
+  let ctx, buffers = {}, nodes = {}, sources = [], master;
+  let playing = false, offset = 0, startCtxTime = 0, startPos = 0, duration = 0, raf;
+  let loopOn = false, loopA = 0, loopB = 1e9;
+  const jump = $('#jump');
+  const status = $('#status');
+
+  // ---------- presets ----------
+  const PRESETS = [
+    {name:'Full mix', mix: PARTS.reduce((o,p)=>{ o[p.id]={v:85,p:0}; return o; }, {})},
+    ...PARTS.map(f => ({
+      name: f.name,
+      mix: PARTS.reduce((o,p)=>{
+        o[p.id] = p.id === f.id ? {v:100,p:35} : {v:45,p:-35};
+        return o;
+      }, {})
+    }))
+  ];
+
+  // ---------- build UI ----------
+  function render(){
+    const pp = $('#presets');
+    PRESETS.forEach((pr,i) => {
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = pr.name;
+      b.onclick = () => {
+        Object.assign(mix, JSON.parse(JSON.stringify(pr.mix)));
+        applyMix(); state.mix = mix; store.set(state);
+        pp.querySelectorAll('.btn').forEach((x,j) => x.classList.toggle('on', j===i));
+      };
+      pp.appendChild(b);
+    });
+    const partsEl = $('#parts');
+    PARTS.forEach(p => {
+      const d = document.createElement('div'); d.className = 'part';
+      const m = mix[p.id] || {v:85, p:0};
+      mix[p.id] = m;
+      d.innerHTML = `
+        <div class="label"><span class="dot" style="background:${p.c}"></span>${p.name}</div>
+        <div class="meter-wrap"><div class="meter-bar" style="background:${p.c}"></div></div>
+        <input type="range" min="0" max="100" value="${m.v}" aria-label="${p.name} volume">
+        <div class="val vol">${m.v}</div>
+        <input type="range" min="-100" max="100" value="${m.p}" aria-label="${p.name} pan">
+        <div class="val pan">${m.p > 0 ? 'R'+m.p : m.p < 0 ? 'L'+(-m.p) : 'C'}</div>
+        <div class="row"><button class="btn mute">Mute</button><button class="btn solo">Solo</button></div>`;
+      partsEl.appendChild(d);
+      const sliders = d.querySelectorAll('input[type=range]');
+      const vol = sliders[0], pan = sliders[1];
+      const volVal = d.querySelector('.vol'), panVal = d.querySelector('.pan');
+      const muteBtn = d.querySelector('.mute'), soloBtn = d.querySelector('.solo');
+      vol.oninput = () => { m.v = +vol.value; volVal.textContent = m.v; applyMix(); checkPreset(); state.mix = mix; store.set(state); };
+      pan.oninput = () => { m.p = +pan.value; panVal.textContent = m.p > 0 ? 'R'+m.p : m.p < 0 ? 'L'+(-m.p) : 'C'; applyMix(); checkPreset(); state.mix = mix; store.set(state); };
+      pan.ondblclick = () => { pan.value = 0; pan.oninput(); };
+      muteBtn.onclick = () => { m.mute = !m.mute; muteBtn.classList.toggle('on', m.mute); applyMix(); checkPreset(); state.mix = mix; store.set(state); };
+      soloBtn.onclick = () => { m.solo = !m.solo; soloBtn.classList.toggle('on', m.solo); applyMix(); checkPreset(); state.mix = mix; store.set(state); };
+      ui[p.id] = {vol, pan, volVal, panVal, muteBtn, soloBtn, meter: d.querySelector('.meter-bar')};
+    });
+    // bar selector
+    for (let i = 0; i < BARS.length - 1; i++){
+      const o = document.createElement('option'); o.value = i; o.textContent = 'Bar ' + (i + FIRST_BAR);
+      jump.appendChild(o);
+    }
+    checkPreset();
+  }
+
+  function applyMix(){
+    const anySolo = PARTS.some(p => mix[p.id].solo);
+    PARTS.forEach(p => {
+      const m = mix[p.id];
+      const audible = anySolo ? m.solo && !m.mute : !m.mute;
+      const g = audible ? (m.v / 100) ** 2 : 0;
+      const n = nodes[p.id]; if (!n) return;
+      n.gain.gain.setTargetAtTime(g, ctx.currentTime, 0.02);
+      n.pan.pan.setTargetAtTime(m.p / 100, ctx.currentTime, 0.02);
+    });
+  }
+  function checkPreset(){
+    const pp = $('#presets').querySelectorAll('.btn');
+    pp.forEach((b,i) => {
+      const pr = PRESETS[i];
+      const match = PARTS.every(p => {
+        const m = mix[p.id], t = pr.mix[p.id];
+        return m.v === t.v && m.p === t.p && !m.mute && !m.solo;
+      });
+      b.classList.toggle('on', match);
+    });
+  }
+
+  // ---------- audio ----------
+  async function load(){
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = 1;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -3; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.15;
+      master.connect(comp).connect(ctx.destination);
+      let done = 0;
+      await Promise.all(PARTS.map(async p => {
+        const r = await fetch('audio/' + p.id + '.mp3?v=' + AUDIO_VERSION);
+        if (!r.ok) throw new Error(p.id + '.mp3 ' + r.status);
+        const ab = await r.arrayBuffer();
+        buffers[p.id] = await new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej));
+        status.textContent = `Loading tracks… ${++done}/4`;
+      }));
+      duration = Math.min(...PARTS.map(p => buffers[p.id].duration));
+      PARTS.forEach(p => {
+        const gain = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        const an = ctx.createAnalyser(); an.fftSize = 512;
+        if (pan){ gain.connect(pan); pan.connect(master); pan.connect(an); }
+        else { gain.connect(master); gain.connect(an); }
+        nodes[p.id] = {gain, pan: pan || {pan:{setTargetAtTime(){}}}, an, data:new Float32Array(an.fftSize)};
+      });
+      applyMix();
+      $('#dur').textContent = fmt(duration);
+      ['#play','#splay','#back','#fwd','#seek'].forEach(s => $(s).disabled = false);
+      updateLoop();
+      status.textContent = 'Ready. Choose a preset or set the faders, then press play.';
+    } catch(e){
+      status.textContent = 'Could not load the audio: ' + e.message;
+    }
+  }
+
+  function startAt(pos){
+    stopSources();
+    pos = Math.max(0, Math.min(pos, duration - 0.01));
+    const when = ctx.currentTime + 0.05;
+    sources = PARTS.map(p => {
+      const s = ctx.createBufferSource(); s.buffer = buffers[p.id];
+      s.connect(nodes[p.id].gain); s.start(when, pos); return s;
+    });
+    sources[0].onended = () => { if (playing && sources.length && curTime() >= duration - 0.1) { pause(); offset = 0; tick(); } };
+    startCtxTime = when - pos; startPos = pos; playing = true;
+    setPlayIcon(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function stopSources(){ sources.forEach(s => { try{ s.onended = null; s.stop(); }catch(e){} }); sources = []; }
+  function pause(){ offset = curTime(); stopSources(); playing = false; setPlayIcon(); }
+  function curTime(){ return playing ? Math.max(startPos, ctx.currentTime - startCtxTime) : offset; }
+  function seek(t){ offset = Math.max(0, Math.min(t, duration)); if (playing) startAt(offset); tick(); }
+
+  function loop(){
+    const t = curTime();
+    if (loopOn && t >= loopB) { startAt(loopA); }
+    tick(); meters();
+    if (playing) raf = requestAnimationFrame(loop);
+  }
+  let dragging = false;
+  function tick(){
+    const t = curTime();
+    if (!dragging) { $('#seek').value = duration ? Math.round(t / duration * 1000) : 0; }
+    $('#seek').style.setProperty('--p', (duration ? t / duration * 100 : 0) + '%');
+    $('#cur').textContent = fmt(t);
+    $('#barnum').textContent = $('#sbarnum').textContent = 'Bar ' + (barAt(t) + FIRST_BAR);
+    if (document.activeElement !== jump && +jump.value !== barAt(t)) jump.value = barAt(t);
+    if (typeof updateHighlight === 'function' && !scoreEl.hidden) updateHighlight();
+  }
+  function meters(){
+    PARTS.forEach(p => {
+      const n = nodes[p.id]; n.an.getFloatTimeDomainData(n.data);
+      let s = 0; for (let i = 0; i < n.data.length; i++) s += n.data[i]*n.data[i];
+      const rms = Math.sqrt(s / n.data.length);
+      const pct = Math.max(0, Math.min(100, (20*Math.log10(rms + 1e-6) + 48) / 48 * 100));
+      ui[p.id].meter.style.width = (playing ? pct : 0) + '%';
+    });
+  }
+  const barAt = t => { let i = 0; while (i + 1 < BARS.length && BARS[i+1] <= t + 0.001) i++; return i; };
+  const fmt = t => { t = Math.max(0, t); const m = Math.floor(t/60), s = Math.floor(t%60); return m + ':' + String(s).padStart(2,'0'); };
+  function setPlayIcon(){
+    $('#play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    $('#splay').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    $('#splay svg').innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+    $('#playIcon').innerHTML = playing ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  }
+
+  // ---------- loop ----------
+  var scoreReady = false;
+  const NB = BARS.length;
+  let la = 0, lb = 3;
+  if (state.loop){ la = state.loop.a; lb = state.loop.b; }
+  function updateLoop(){
+    la = Math.max(0, Math.min(NB-1, la)); lb = Math.max(la, Math.min(NB-1, lb));
+    loopA = BARS[la];
+    loopB = lb + 1 < NB ? BARS[lb+1] : (duration ? duration - 0.05 : 1e9);
+    $('#la').textContent = la + FIRST_BAR; $('#lb').textContent = lb + FIRST_BAR;
+    $('#lsum').textContent = (la === lb ? 'Bar ' + (la+FIRST_BAR) : 'Bars ' + (la+FIRST_BAR) + '–' + (lb+FIRST_BAR)) + (loopOn ? ' · on' : ' · off');
+    $('#loop').setAttribute('aria-checked', loopOn); $('#sloop').setAttribute('aria-pressed', loopOn);
+    $('#loopbox').classList.toggle('on', loopOn);
+    const reg = $('#lregion');
+    if (loopOn && duration){
+      reg.hidden = false;
+      reg.style.left = (loopA/duration*100) + '%';
+      reg.style.width = ((Math.min(loopB, duration) - loopA)/duration*100) + '%';
+    } else reg.hidden = true;
+    if (scoreReady) drawLoopOnScore();
+    state.loop = {a:la, b:lb}; store.set(state);
+  }
+  function enforceLoop(){
+    if (!loopOn) return;
+    const t = curTime();
+    if (t < loopA - 0.01 || t >= loopB) seek(loopA);
+  }
+  function setLoop(on){ loopOn = on; updateLoop(); enforceLoop(); }
+
+  // ---------- events ----------
+  $('#play').onclick = async () => {
+    if (ctx.state === 'suspended') await ctx.resume();
+    if (playing) pause(); else startAt(offset >= duration - 0.05 ? 0 : offset);
+  };
+  $('#back').onclick = () => { const t = curTime(), i = barAt(t); seek(t - BARS[i] > 0.6 ? BARS[i] : BARS[Math.max(0, i-1)]); };
+  $('#fwd').onclick  = () => { const i = barAt(curTime()); if (i + 1 < BARS.length) seek(BARS[i+1]); };
+  const sk = $('#seek');
+  sk.addEventListener('input', () => { dragging = true; $('#cur').textContent = fmt(sk.value/1000*duration); });
+  sk.addEventListener('change', () => { dragging = false; seek(sk.value/1000*duration); });
+  jump.onchange = () => { const i = +jump.value; if (loopOn && (i < la || i > lb)) setLoop(false); seek(BARS[i]); };
+  $('#loop').onclick = () => setLoop(!loopOn);
+  $('#sloop').onclick = () => setLoop(!loopOn);
+  document.querySelectorAll('.stepper').forEach(b => b.onclick = () => {
+    const d = +b.dataset.d;
+    if (b.dataset.k === 'a'){ la += d; if (la > lb) lb = la; } else { lb += d; if (lb < la) la = lb; }
+    updateLoop(); enforceLoop();
+  });
+  $('#setA').onclick = () => { la = barAt(curTime()); if (lb < la) lb = la; updateLoop(); enforceLoop(); };
+  $('#setB').onclick = () => { lb = barAt(curTime()); if (la > lb) la = lb; updateLoop(); enforceLoop(); };
+  document.querySelectorAll('.lquick .btn').forEach(b => b.onclick = () => {
+    la = barAt(curTime()); lb = la + (+b.dataset.q) - 1; loopOn = true; updateLoop(); seek(BARS[la]);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !['INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName)) { e.preventDefault(); $('#play').click(); }
+  });
+
+  // ---------- score viewer ----------
+  const scoreEl = $('#score');
+  $('#openScore').onclick = () => { scoreEl.hidden = false; document.body.classList.add('noscroll'); si.style.width = (baseW() * zs) + 'px'; userScrollAt = 0; requestAnimationFrame(() => updateHighlight(true)); };
+  $('#closeScore').onclick = () => { scoreEl.hidden = true; document.body.classList.remove('noscroll'); };
+  $('#splay').onclick = () => $('#play').click();
+  const sp = $('#spages'), si = $('#sinner');
+  let zs = 1;
+  const baseW = () => Math.min(sp.clientWidth - 16, 900);
+  function setZoom(nz, cx, cy){
+    nz = Math.max(1, Math.min(4, nz));
+    const r = sp.getBoundingClientRect();
+    const fx = (sp.scrollLeft + cx - r.left) / zs, fy = (sp.scrollTop + cy - r.top) / zs;
+    zs = nz; si.style.width = (baseW() * zs) + 'px';
+    sp.scrollLeft = fx * zs - (cx - r.left); sp.scrollTop = fy * zs - (cy - r.top);
+  }
+  window.addEventListener('resize', () => { si.style.width = (baseW() * zs) + 'px'; });
+  let pinch = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const mid = t => [(t[0].clientX + t[1].clientX)/2, (t[0].clientY + t[1].clientY)/2];
+  sp.addEventListener('touchstart', e => {
+    if (e.touches.length === 2){ pinch = {d: dist(e.touches), z: zs}; e.preventDefault(); }
+  }, {passive:false});
+  sp.addEventListener('touchmove', e => {
+    if (pinch && e.touches.length === 2){
+      e.preventDefault();
+      const [cx, cy] = mid(e.touches);
+      setZoom(pinch.z * dist(e.touches) / pinch.d, cx, cy);
+    }
+  }, {passive:false});
+  sp.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
+  let lastTap = 0;
+  sp.addEventListener('touchend', e => {
+    if (e.touches.length || e.changedTouches.length !== 1) return;
+    const now = Date.now(), t = e.changedTouches[0];
+    if (now - lastTap < 300){ setZoom(zs > 1.05 ? 1 : 2, t.clientX, t.clientY); lastTap = 0; e.preventDefault(); }
+    else lastTap = now;
+  });
+  sp.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault(); setZoom(zs * Math.exp(-e.deltaY / 200), e.clientX, e.clientY);
+  }, {passive:false});
+  sp.addEventListener('dblclick', e => setZoom(zs > 1.05 ? 1 : 2, e.clientX, e.clientY));
+
+  // ---------- bar highlight on the score ----------
+  const hl = document.createElement('div'); hl.className = 'hl'; hl.hidden = true;
+  let hlBar = -1, userScrollAt = 0;
+  ['touchstart','wheel','mousedown'].forEach(ev => sp.addEventListener(ev, () => { userScrollAt = Date.now(); }, {passive:true}));
+  function showBar(i, follow){
+    const b = BOXES[i]; if (!b) return;
+    const pw = si.querySelector(`.pw[data-page="${b[0]}"]`);
+    if (hl.parentNode !== pw) pw.appendChild(hl);
+    Object.assign(hl.style, {left:(b[1]*100)+'%', top:(b[2]*100)+'%', width:((b[3]-b[1])*100)+'%', height:((b[4]-b[2])*100)+'%'});
+    hl.hidden = false;
+    if (follow && !scoreEl.hidden && Date.now() - userScrollAt > 3000){
+      const pr = pw.getBoundingClientRect(), v = sp.getBoundingClientRect();
+      const r = {left:pr.left + b[1]*pr.width, right:pr.left + b[3]*pr.width, top:pr.top + b[2]*pr.height, bottom:pr.top + b[4]*pr.height};
+      const offV = r.top < v.top + 8 || r.bottom > v.bottom - 8, offH = r.left < v.left || r.right > v.right;
+      if (offV || offH){
+        sp.scrollTo({
+          top:  offV ? sp.scrollTop + (r.top - v.top) - v.height*0.25 : sp.scrollTop,
+          left: offH ? sp.scrollLeft + (r.left - v.left) - 16 : sp.scrollLeft,
+          behavior:'smooth'});
+      }
+    }
+  }
+  const lrBoxes = [];
+  function drawLoopOnScore(){
+    lrBoxes.forEach(e => e.remove()); lrBoxes.length = 0;
+    if (!loopOn) return;
+    for (let i = la; i <= lb; i++){
+      const b = BOXES[i]; if (!b) continue;
+      const d = document.createElement('div'); d.className = 'lr';
+      Object.assign(d.style, {left:(b[1]*100)+'%', top:(b[2]*100)+'%', width:((b[3]-b[1])*100)+'%', height:((b[4]-b[2])*100)+'%'});
+      si.querySelector(`.pw[data-page="${b[0]}"]`).prepend(d); lrBoxes.push(d);
+    }
+  }
+  function updateHighlight(force){
+    const i = barAt(curTime());
+    if (i !== hlBar || force){ hlBar = i; showBar(i, true); }
+  }
+  si.addEventListener('click', e => {
+    const pw = e.target.closest('.pw'); if (!pw || !duration) return;
+    const r = pw.getBoundingClientRect(), x = (e.clientX - r.left)/r.width, y = (e.clientY - r.top)/r.height, pg = +pw.dataset.page;
+    const i = BOXES.findIndex(b => b[0] === pg && x >= b[1] && x <= b[3] && y >= b[2] && y <= b[4]);
+    if (i >= 0){ if (loopOn && (i < la || i > lb)) setLoop(false); userScrollAt = 0; seek(BARS[i]); updateHighlight(true); }
+  });
+  si.querySelectorAll('img').forEach(im => im.addEventListener('load', () => { if (!scoreEl.hidden) updateHighlight(true); }));
+  scoreReady = true;
+  ['gesturestart','gesturechange'].forEach(ev => scoreEl.addEventListener(ev, e => e.preventDefault()));
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scoreEl.hidden) $('#closeScore').click(); });
+
+  render();
+  updateLoop();
+  load();
+})();
+</script>
+</body>
+</html>
