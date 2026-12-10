@@ -6,6 +6,13 @@
 <title>The Next Ten Minutes Ago — Practice Tracks</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+/* gate */
+.gate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;gap:16px;padding:24px;text-align:center}
+.gate h1{font-size:1.4rem;margin-bottom:4px}
+.gate input{padding:10px 16px;border-radius:8px;border:1px solid #555;background:#16213e;color:#eee;font-size:1rem;width:220px;text-align:center}
+.gate button{padding:10px 28px;border-radius:8px;border:none;background:#e94560;color:#fff;font-size:1rem;cursor:pointer}
+.gate .err{color:#e94560;font-size:.85rem;min-height:1.2em}
+#app{display:none}
 :root{--bg:#1a1a2e;--card:#16213e;--acc:#e94560;--gold:#f5c518;--txt:#eee;--sub:#aaa;
 --tenor:#4fc3f7;--lead:#aed581;--bari:#ffb74d;--bass:#ef5350}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
@@ -92,6 +99,35 @@ transition:left .12s,top .12s,width .12s,height .12s}
 </style>
 </head>
 <body>
+<div class="gate" id="gate">
+<h1>The Next Ten Minutes Ago</h1>
+<p style="color:#aaa;font-size:.85rem">Enter the password to access the practice tracks</p>
+<input type="password" id="pw" placeholder="Password" autocomplete="off">
+<button onclick="tryPw()">Enter</button>
+<p class="err" id="pwerr"></p>
+</div>
+<script>
+function tryPw(){
+  // Simple obfuscated check — not crypto-secure, just a gate
+  var v=document.getElementById('pw').value.toLowerCase().trim();
+  // hash: sum of char codes × position
+  var h=0;for(var i=0;i<v.length;i++)h+=(v.charCodeAt(i))*(i+1);
+  if(h===1895){
+    document.getElementById('gate').style.display='none';
+    document.getElementById('app').style.display='block';
+    try{sessionStorage.setItem('mt-ok','1');}catch(e){}
+  } else {
+    document.getElementById('pwerr').textContent='Wrong password';
+  }
+}
+document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')tryPw();});
+// auto-unlock if already entered this session
+if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('mt-ok')==='1'){
+  document.getElementById('gate').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+</script>
+<div id="app">
 <h1>The Next Ten Minutes Ago</h1>
 <p class="sub">Oscar Hammerstein II · Jason Robert Brown · Richard Rodgers<br>Arr. Simon Arnott (with help from James Whittick)</p>
 <div id="status">Loading…</div>
@@ -164,6 +200,7 @@ transition:left .12s,top .12s,width .12s,height .12s}
 
 <p class="footer">On iPhone, turn off silent mode (flip the side switch) for audio.<br>
 <a href="score/meantime.pdf">Download score (PDF)</a></p>
+</div><!-- /app -->
 
 <script>
 (function(){
