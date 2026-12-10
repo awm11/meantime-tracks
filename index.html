@@ -293,7 +293,7 @@ if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('mt-ok')==='1'){
     217.7,221.22,224.74,228.26,231.78,235.29,238.81,242.33,245.85,249.37,
     252.89,256.41,259.93,263.45,266.97,270.49,274.01,277.53,281.05,284.57,
     288.09,291.61,295.13,299.06,302.98,306.72,310.46,314.2,317.94,321.68,
-    325.42,329.16,332.9
+    325.42,329.16
   ];
   document.querySelector('#score .title').textContent = 'The Next Ten Minutes Ago';
   document.querySelector('#sinner').innerHTML = Array.from({length:11}, (_, i) =>
@@ -424,6 +424,9 @@ if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('mt-ok')==='1'){
         status.textContent = `Loading tracks… ${++done}/4`;
       }));
       duration = Math.min(...PARTS.map(p => buffers[p.id].duration));
+      // Cap at last bar end + 2s to trim trailing silence
+      const lastBar = BARS[BARS.length - 1];
+      duration = Math.min(duration, lastBar + 4);
       PARTS.forEach(p => {
         const gain = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
         const an = ctx.createAnalyser(); an.fftSize = 512;
