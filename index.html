@@ -172,13 +172,13 @@ function tryPw(){
   if(h===1895){
     document.getElementById('gate').style.display='none';
     document.getElementById('app').style.display='block';
-    try{sessionStorage.setItem('mt-ok','1');}catch(e){}
+    try{localStorage.setItem('mt-ok','1');}catch(e){}
   } else {
     document.getElementById('pwerr').textContent='Wrong password';
   }
 }
 document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')tryPw();});
-if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem('mt-ok')==='1'){
+if(typeof localStorage!=='undefined'&&localStorage.getItem('mt-ok')==='1'){
   document.getElementById('gate').style.display='none';
   document.getElementById('app').style.display='block';
 }
