@@ -168,7 +168,8 @@
 <script>
 function unlock(){
   document.getElementById('gate').style.display='none';
-  document.getElementById('app').style.display='block';
+  var app=document.getElementById('app');
+  if(app) app.style.display='block';
 }
 function tryPw(){
   var v=document.getElementById('pw').value.toLowerCase().trim();
@@ -182,8 +183,11 @@ function tryPw(){
   }
 }
 document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')tryPw();});
-if((typeof localStorage!=='undefined'&&localStorage.getItem('mt-ok')==='1')||document.cookie.indexOf('mt-ok=1')!==-1){
+var _mtok=false;
+try{_mtok=(localStorage.getItem('mt-ok')==='1')||document.cookie.indexOf('mt-ok=1')!==-1;}catch(e){}
+if(_mtok){
   unlock();
+  document.addEventListener('DOMContentLoaded',unlock);
 }
 </script>
 <div id="app">
