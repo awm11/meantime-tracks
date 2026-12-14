@@ -166,21 +166,24 @@
 <p class="err" id="pwerr"></p>
 </div>
 <script>
+function unlock(){
+  document.getElementById('gate').style.display='none';
+  document.getElementById('app').style.display='block';
+}
 function tryPw(){
   var v=document.getElementById('pw').value.toLowerCase().trim();
   var h=0;for(var i=0;i<v.length;i++)h+=(v.charCodeAt(i))*(i+1);
   if(h===1895){
-    document.getElementById('gate').style.display='none';
-    document.getElementById('app').style.display='block';
+    unlock();
+    try{document.cookie='mt-ok=1;max-age=31536000;path=/meantime-tracks;SameSite=Lax';}catch(e){}
     try{localStorage.setItem('mt-ok','1');}catch(e){}
   } else {
     document.getElementById('pwerr').textContent='Wrong password';
   }
 }
 document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')tryPw();});
-if(typeof localStorage!=='undefined'&&localStorage.getItem('mt-ok')==='1'){
-  document.getElementById('gate').style.display='none';
-  document.getElementById('app').style.display='block';
+if((typeof localStorage!=='undefined'&&localStorage.getItem('mt-ok')==='1')||document.cookie.indexOf('mt-ok=1')!==-1){
+  unlock();
 }
 </script>
 <div id="app">
